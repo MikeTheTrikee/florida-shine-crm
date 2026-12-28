@@ -864,6 +864,45 @@ tr:hover td{background:var(--surface)}
 
 <!-- ══════════ MODALS ══════════ -->
 
+<!-- FOLLOW-UP TEXT MODAL -->
+<div class="overlay" id="fuOverlay">
+  <div class="modal">
+    <div class="modal-title">Follow-Up Text</div>
+    <div class="form-grid">
+      <div class="frow" style="grid-column:1/-1">
+        <label>Customer</label>
+        <div id="fuWho" style="font-size:13px;font-weight:600"></div>
+        <div id="fuMeta" style="font-size:11px;color:var(--muted);margin-top:2px"></div>
+        <div id="fuLast" style="font-size:11px;color:var(--gold);margin-top:2px"></div>
+      </div>
+      <div class="frow" style="grid-column:1/-1">
+        <label>Message Type</label>
+        <select id="fuType" onchange="fuPickType()">
+          <option value="6mo">6-Month Check-In</option>
+          <option value="12mo">12-Month / Long Time No See</option>
+          <option value="thanksgiving">Thanksgiving</option>
+          <option value="christmas">Christmas / Holiday</option>
+          <option value="newyear">New Year</option>
+          <option value="spring">Spring Refresh</option>
+          <option value="other">Other (write your own)</option>
+        </select>
+      </div>
+      <div class="frow" style="grid-column:1/-1">
+        <label>Message (edit before sending)</label>
+        <textarea id="fuMsg" rows="6"></textarea>
+      </div>
+      <div class="frow" style="grid-column:1/-1">
+        <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--ink)"><input type="checkbox" id="fuMark" checked style="width:auto"> Mark as contacted after sending</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeFollowUpText()">Cancel</button>
+      <button class="btn btn-ghost" onclick="sendFollowUpText(false)">📋 Copy</button>
+      <button class="btn btn-primary" id="fuSendBtn" onclick="sendFollowUpText(true)">💬 Send Text</button>
+    </div>
+  </div>
+</div>
+
 <!-- ADD/EDIT JOB MODAL -->
 <div class="overlay" id="jobOverlay">
   <div class="modal">
@@ -873,8 +912,8 @@ tr:hover td{background:var(--surface)}
       <div class="frow"><label>Time</label><input type="time" id="fTime"></div>
       <div class="frow" style="grid-column:1/-1"><label>Customer Name</label><input type="text" id="fCustomer" placeholder="John Smith"></div>
       <div class="frow" style="grid-column:1/-1"><label>Address</label><input type="text" id="fAddress" placeholder="123 Main St, Wesley Chapel FL"></div>
-      <div class="frow"><label>Phone Number</label><input type="tel" id="fPhone" placeholder="(727) 555-0100"></div>
-      <div class="frow"><label>Email</label><input type="email" id="fEmail" placeholder="john@email.com"></div>
+      <div class="frow"><label>Phone Number</label><input type="tel" id="fPhone" inputmode="tel" autocomplete="off" placeholder="(727) 555-0100"></div>
+      <div class="frow"><label>Email</label><input type="email" id="fEmail" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="john@email.com"></div>
       <div class="frow" style="grid-column:1/-1">
         <label>Service Type</label>
         <select id="fService">
@@ -1814,7 +1853,7 @@ function resetJobForm(){
   document.getElementById('pMike').textContent='$0';
   document.getElementById('pMason').textContent='$0';
 }
-function closeJobModal(){document.getElementById('jobOverlay').classList.remove('open')}
+function closeJobModal(){document.getElementById('jobOverlay').classList.remove('open');if(typeof fsClearFieldMarks==='function')fsClearFieldMarks()}
 function pickPay(btn,val){document.querySelectorAll('#jobOverlay .pill').forEach(p=>p.classList.remove('sel'));btn.classList.add('sel');selPay=val}
 function previewSplit(){
   const t=Number(document.getElementById('fTotal').value||0);
@@ -1827,12 +1866,106 @@ function previewSplit(){
   }
 }
 
+// ══════════════════════════════════════════════
+// FORM VALIDATION (step 1)
+// ══════════════════════════════════════════════
+function fsDigits(v){return String(v||'').replace(/[^0-9]/g,'')}
+// Returns {ok, formatted, digits}. Empty is ok=true,formatted=''.
+function fsCheckPhone(v){
+  v=String(v||'').trim();
+  if(!v)return{ok:true,formatted:'',digits:''};
+  if(/[A-Za-z@]/.test(v))return{ok:false,formatted:v,digits:''};
+  let d=fsDigits(v);
+  if(d.length===11&&d.charAt(0)==='1')d=d.slice(1);
+  if(d.length!==10)return{ok:false,formatted:v,digits:d};
+  return{ok:true,formatted:'('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6),digits:d};
+}
+function fsCheckEmail(v){
+  v=String(v||'').trim();
+  if(!v)return{ok:true,value:''};
+  const ok=/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v);
+  return{ok:ok,value:v};
+}
+// An address field holding a phone number or email instead of an address
+function fsAddressLooksWrong(v){
+  v=String(v||'').trim();
+  if(!v)return false;
+  if(v.indexOf('@')!==-1)return true;
+  if(!/[A-Za-z]/.test(v)&&fsDigits(v).length>=7)return true;
+  return false;
+}
+function fsMarkField(id,bad){
+  const el=document.getElementById(id);if(!el)return;
+  el.style.borderColor=bad?'#C0392B':'';
+  el.style.boxShadow=bad?'0 0 0 3px rgba(192,57,43,.12)':'';
+}
+function fsClearFieldMarks(){['fPhone','fEmail','fAddress'].forEach(id=>fsMarkField(id,false))}
+function fsFail(id,msg){fsMarkField(id,true);toast(msg,'err');const el=document.getElementById(id);if(el)el.focus();return false}
+
+// Validates the job form. Returns false (and shows why) if it should not save.
+function validateJobForm(isEdit){
+  fsClearFieldMarks();
+  const addr=document.getElementById('fAddress').value;
+  const ph=fsCheckPhone(document.getElementById('fPhone').value);
+  const em=fsCheckEmail(document.getElementById('fEmail').value);
+  if(fsAddressLooksWrong(addr))return fsFail('fAddress','That looks like a phone/email, not an address');
+  if(!ph.ok)return fsFail('fPhone','Phone must be 10 digits, e.g. (727) 555-0100');
+  if(!em.ok)return fsFail('fEmail','Email looks incomplete, e.g. name@email.com');
+  // New jobs need a phone or an email. Editing old rows is allowed without one so
+  // you can still fix other fields on legacy jobs.
+  if(!isEdit&&!ph.formatted&&!em.value){
+    fsMarkField('fPhone',true);fsMarkField('fEmail',true);
+    toast('Add a phone number or an email','err');
+    document.getElementById('fPhone').focus();
+    return false;
+  }
+  // Write the cleaned phone back so what is saved matches what is shown
+  document.getElementById('fPhone').value=ph.formatted;
+  return true;
+}
+
+// Auto-format phone as it is typed / on leaving the field
+function fsInitFormValidation(){
+  const phone=document.getElementById('fPhone');
+  const email=document.getElementById('fEmail');
+  const addr=document.getElementById('fAddress');
+  if(phone){
+    phone.addEventListener('input',function(){
+      // live-format only when it is purely phone characters
+      if(/[A-Za-z@]/.test(phone.value))return;
+      let d=fsDigits(phone.value);
+      if(d.length>10&&d.charAt(0)==='1')d=d.slice(1);
+      d=d.slice(0,10);
+      let out=d;
+      if(d.length>6)out='('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);
+      else if(d.length>3)out='('+d.slice(0,3)+') '+d.slice(3);
+      else if(d.length>0)out='('+d;
+      phone.value=out;
+      fsMarkField('fPhone',false);
+    });
+    phone.addEventListener('blur',function(){
+      const r=fsCheckPhone(phone.value);
+      if(r.ok){phone.value=r.formatted;fsMarkField('fPhone',false)}else fsMarkField('fPhone',true);
+    });
+  }
+  if(email){
+    email.addEventListener('blur',function(){fsMarkField('fEmail',!fsCheckEmail(email.value).ok)});
+    email.addEventListener('input',function(){fsMarkField('fEmail',false)});
+  }
+  if(addr){
+    addr.addEventListener('blur',function(){fsMarkField('fAddress',fsAddressLooksWrong(addr.value))});
+    addr.addEventListener('input',function(){fsMarkField('fAddress',false)});
+  }
+}
+fsInitFormValidation();
+
 async function saveJob(){
   const customer=document.getElementById('fCustomer').value.trim();
   const total=document.getElementById('fTotal').value;
   if(!customer){toast('Customer name required','err');return}
   if(!total||isNaN(total)){toast('Enter a valid total','err');return}
   if(!selPay){toast('Select a payment method','err');return}
+  if(!validateJobForm(!!editJobId))return;
   const address=document.getElementById('fAddress').value.trim();
   const phone=document.getElementById('fPhone').value.trim();
   const email=document.getElementById('fEmail').value.trim();
@@ -3077,7 +3210,7 @@ function renderJobSearch(){
       <td style="font-family:'JetBrains Mono',monospace;font-weight:600">${fmt(c.totalRev)}</td>
       <td style="font-family:'JetBrains Mono',monospace;font-size:11px">${fmtDate(c.lastDate)}</td>
       <td>${followUpHtml}</td>
-      <td><button class="btn btn-primary btn-xs" onclick="openEdit('${c.jobs[0].id}')">View</button></td>
+      <td style="white-space:nowrap"><button class="btn btn-primary btn-xs" onclick="openEdit('${c.jobs[0].id}')">View</button>${fsBestPhone(c.jobs[0])?` <button class="btn btn-ghost btn-xs" onclick="openFollowUpText('${c.jobs[0].id}')">💬 Text</button>`:''}</td>
     </tr>`;}).join('')+
   '</tbody></table></div>';
 }
@@ -3161,6 +3294,7 @@ function renderFollowUp(){
       <td style="font-family:'JetBrains Mono',monospace;font-weight:600">${fmt(c.totalRev)}</td>
       <td style="white-space:nowrap">
         ${c.phone?`<a href="tel:${c.phone}" style="display:block;font-size:10px;color:var(--sky);margin-bottom:3px" onclick="event.stopPropagation()">📞 ${c.phone}</a><a href="#" onclick="event.preventDefault();event.stopPropagation();requestReview('${c.phone.replace(/'/g,'')}','${(c.customer||'').split(' ')[0].replace(/'/g,'')}')" style="display:block;font-size:10px;color:var(--gold);margin-bottom:3px">⭐ Request Review</a>`:''}
+        ${fsBestPhone(c)?`<button class="btn btn-primary btn-xs" style="margin-bottom:3px" onclick="event.stopPropagation();openFollowUpText('${c.id}')">💬 Follow-Up Text</button><br>`:'<span style="display:block;font-size:10px;color:var(--muted);margin-bottom:3px">No valid phone</span>'}
         <button class="btn btn-ghost btn-xs" onclick="markContacted('${key}')">✓ Contacted</button>
       </td>
     </tr>`;
@@ -3173,6 +3307,120 @@ function renderFollowUp(){
   document.getElementById('twelveMonthBody').innerHTML=twelveMonth.length
     ?twelveMonth.map(rowHtml).join('')
     :'<tr class="empty-row"><td colspan="5">No customers in this window</td></tr>';
+}
+
+// ══════════════════════════════════════════════
+// FOLLOW-UP TEXT (step 2)
+// ══════════════════════════════════════════════
+let fuJob=null,fuPhone='';
+
+// Best valid phone for this customer: the job's own, else another visit at the same address/name
+function fsBestPhone(job){
+  const own=fsCheckPhone(job.phone);
+  if(own.ok&&own.digits)return own.formatted;
+  const addr=(job.address||'').toLowerCase().trim();
+  const name=(job.customer||'').toLowerCase().trim();
+  const other=(jobs||[]).find(j=>{
+    if(j===job)return false;
+    const same=(addr&&(j.address||'').toLowerCase().trim()===addr)||(name&&(j.customer||'').toLowerCase().trim()===name);
+    if(!same)return false;
+    const r=fsCheckPhone(j.phone);return r.ok&&r.digits;
+  });
+  return other?fsCheckPhone(other.phone).formatted:'';
+}
+function fuFirstName(job){
+  const n=(job.customer||'').trim().split(/\s+/)[0]||'there';
+  return n.charAt(0).toUpperCase()+n.slice(1);
+}
+function fuMonthsText(job){
+  if(!job.date)return 'a while';
+  const m=(new Date()-new Date(job.date+'T00:00:00'))/(1000*60*60*24*30.44);
+  const r=Math.round(m);
+  if(r>=11&&r<=13)return 'about a year';
+  if(r>13)return 'over a year';
+  return 'about '+Math.max(r,1)+' month'+(Math.max(r,1)===1?'':'s');
+}
+const FU_LABELS={'6mo':'6-Month Check-In','12mo':'12-Month Check-In','thanksgiving':'Thanksgiving','christmas':'Christmas / Holiday','newyear':'New Year','spring':'Spring Refresh','other':'Other'};
+function fuTemplate(type,job){
+  const f=fuFirstName(job);
+  const sig="it's Mike from Florida Shine!";
+  if(type==='6mo')return 'Hey '+f+', '+sig+' It has been '+fuMonthsText(job)+' since we cleaned your windows. Wanted to check in and see if you would like us to come back out and get them sparkling again. Just reply here and I will get you on the schedule!';
+  if(type==='12mo')return 'Hey '+f+', '+sig+' It has been '+fuMonthsText(job)+' since we last cleaned your windows, so they are probably due. Want me to get you back on the schedule? Just reply here and I will find a time that works.';
+  if(type==='thanksgiving')return 'Happy Thanksgiving, '+f+'! '+sig.charAt(0).toUpperCase()+sig.slice(1)+' Just wanted to say thank you for being one of our customers. Hope you and your family have a great holiday!';
+  if(type==='christmas')return 'Merry Christmas, '+f+'! '+sig.charAt(0).toUpperCase()+sig.slice(1)+' Thank you for trusting us with your windows this year. Wishing you and your family a happy holiday season!';
+  if(type==='newyear')return 'Happy New Year, '+f+'! '+sig.charAt(0).toUpperCase()+sig.slice(1)+' Hope 2027 is off to a great start. If you would like to kick off the year with clear windows, just reply here and I will get you on the schedule!';
+  if(type==='spring')return 'Hey '+f+', '+sig+' With spring here, a lot of our customers are getting their windows refreshed. Want me to put you on the schedule? Just reply here!';
+  return 'Hey '+f+', '+sig+' ';
+}
+// Suggest the most sensible default type for how long it has been
+function fuDefaultType(job){
+  if(!job.date)return '6mo';
+  const m=(new Date()-new Date(job.date+'T00:00:00'))/(1000*60*60*24*30.44);
+  return m>=9?'12mo':'6mo';
+}
+function fuPickType(){
+  if(!fuJob)return;
+  document.getElementById('fuMsg').value=fuTemplate(document.getElementById('fuType').value,fuJob);
+}
+async function openFollowUpText(id){
+  const job=(jobs||[]).find(x=>String(x.id)===String(id));
+  if(!job){toast('Customer not found','err');return}
+  const ph=fsBestPhone(job);
+  if(!ph){toast('No valid phone number for this customer','err');return}
+  fuJob=job;fuPhone=ph;
+  document.getElementById('fuWho').textContent=job.customer||'—';
+  document.getElementById('fuMeta').textContent=ph+(job.date?'  ·  last clean '+fmtDate(job.date):'');
+  document.getElementById('fuLast').textContent='';
+  document.getElementById('fuType').value=fuDefaultType(job);
+  fuPickType();
+  document.getElementById('fuMark').checked=true;
+  document.getElementById('fuOverlay').classList.add('open');
+  // Show when this number was last texted (best effort; ignored if the log table is missing)
+  try{
+    const{data,error}=await sb.from('follow_up_log').select('*').eq('phone',fsDigits(ph)).order('created_at',{ascending:false});
+    if(!error&&data&&data.length&&fuJob===job){
+      const l=data[0];
+      const d=(l.created_at||'').slice(0,10);
+      document.getElementById('fuLast').textContent='Last texted '+(d?fmtDate(d):'')+' · '+(FU_LABELS[l.template]||l.template||'');
+    }
+  }catch(e){}
+}
+function closeFollowUpText(){
+  document.getElementById('fuOverlay').classList.remove('open');
+  fuJob=null;fuPhone='';
+}
+async function sendFollowUpText(openSms){
+  if(!fuJob)return;
+  const msg=document.getElementById('fuMsg').value.trim();
+  if(!msg){toast('Message is empty','err');return}
+  const job=fuJob,phone=fuPhone,type=document.getElementById('fuType').value;
+  const mark=document.getElementById('fuMark').checked;
+  const digits=fsDigits(phone);
+  if(openSms){
+    const isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if(isMobile){
+      const sep=/iPad|iPhone|iPod/.test(navigator.userAgent)?'&':'?';
+      window.open('sms:'+digits+sep+'body='+encodeURIComponent(msg),'_self');
+    }else{
+      try{await navigator.clipboard.writeText(msg);toast('Message copied. Paste it into your texting app.','ok')}
+      catch(e){prompt('Copy this message:',msg)}
+    }
+  }else{
+    try{await navigator.clipboard.writeText(msg);toast('Message copied ✓','ok')}
+    catch(e){prompt('Copy this message:',msg)}
+  }
+  // Log it (best effort: never blocks the text)
+  try{
+    const{error}=await sb.from('follow_up_log').insert([{customer:job.customer||'',phone:digits,template:type,message:msg,job_id:String(job.id)}]);
+    if(error){console.warn('follow_up_log not saved',error);toast('Text ready, but the log was not saved (run the follow_up_log SQL)','err')}
+  }catch(e){console.warn(e)}
+  closeFollowUpText();
+  if(mark){
+    const key=(job.address||job.customer||'').toLowerCase().trim();
+    if(key){const c=getContacted();c[key]=Date.now();localStorage.setItem('fs_contacted',JSON.stringify(c));
+      const active=document.querySelector('.page.active')?.id;
+      if(active==='page-followup'&&typeof renderFollowUp==='function')renderFollowUp();}
+  }
 }
 
 // ══════════════════════════════════════════════
