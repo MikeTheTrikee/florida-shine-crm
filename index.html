@@ -3103,7 +3103,7 @@ document.addEventListener('click',e=>{
 // REQUEST REVIEW — smart desktop/mobile
 // ══════════════════════════════════════════════
 function requestReview(phone,firstName){
-  const msg="Hey "+firstName+", it's Mike from Florida Shine! Really appreciate you choosing us. If you felt we did a great job, would you mind leaving us a quick Google review? Takes less than a minute and means everything to my local business. https://g.page/r/CRLMsD6qsjNWEBM/review";
+  const msg="Hey "+firstName+", it's Mike from Florida Shine Window Cleaning! Really appreciate you choosing us. If you felt we did a great job, would you mind leaving us a quick Google review? Takes less than a minute and means everything to my local business. https://g.page/r/CRLMsD6qsjNWEBM/review";
   const isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   if(isMobile){
     const sep=/iPad|iPhone|iPod/.test(navigator.userAgent)?'&':'?';
@@ -3343,7 +3343,7 @@ function fuMonthsText(job){
 const FU_LABELS={'6mo':'6-Month Check-In','12mo':'12-Month Check-In','thanksgiving':'Thanksgiving','christmas':'Christmas / Holiday','newyear':'New Year','spring':'Spring Refresh','other':'Other'};
 function fuTemplate(type,job){
   const f=fuFirstName(job);
-  const sig="it's Mike from Florida Shine!";
+  const sig="it's Mike from Florida Shine Window Cleaning!";
   if(type==='6mo')return 'Hey '+f+', '+sig+' It has been '+fuMonthsText(job)+' since we cleaned your windows. Wanted to check in and see if you would like us to come back out and get them sparkling again. Just reply here and I will get you on the schedule!';
   if(type==='12mo')return 'Hey '+f+', '+sig+' It has been '+fuMonthsText(job)+' since we last cleaned your windows, so they are probably due. Want me to get you back on the schedule? Just reply here and I will find a time that works.';
   if(type==='thanksgiving')return 'Happy Thanksgiving, '+f+'! '+sig.charAt(0).toUpperCase()+sig.slice(1)+' Just wanted to say thank you for being one of our customers. Hope you and your family have a great holiday!';
