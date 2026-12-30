@@ -181,6 +181,15 @@ tr:hover td{background:var(--surface)}
 
 /* ── RESPONSIVE ── */
 /* ── MOBILE NAV ── */
+.cust-sug{grid-column:1/-1;margin-top:-6px;border:1px solid var(--border,#e3e8ef);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(4,44,83,.10)}
+.cust-sug-item{display:block;width:100%;text-align:left;border:none;background:#fff;padding:11px 12px;min-height:48px;cursor:pointer;font-family:'Sora',sans-serif;border-bottom:1px solid #eef1f5}
+.cust-sug-item:last-child{border-bottom:none}
+.cust-sug-item:active,.cust-sug-item:hover{background:#f3f7fc}
+.cust-sug-name{font-size:13px;font-weight:600;color:var(--navy)}
+.cust-sug-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.cust-chip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eef6ee;border:1px solid #cfe5d6;border-radius:10px;padding:9px 12px;margin-top:-6px;font-size:12px;color:#1f5c3b}
+.cust-chip b{color:#163f29}
+.cust-chip button{border:none;background:none;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;padding:6px;font-family:'Sora',sans-serif}
 .mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--navy);border-top:1px solid rgba(255,255,255,.08);z-index:9990;padding:6px 0 env(safe-area-inset-bottom,8px) 0;box-shadow:0 -4px 20px rgba(0,0,0,.3)}
 .mob-nav-items{display:flex;justify-content:space-around;align-items:center}
 .mob-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 8px;border-radius:8px;transition:all .15s;color:rgba(255,255,255,.4);border:none;background:none;font-family:'Sora',sans-serif;min-width:52px}
@@ -879,13 +888,20 @@ tr:hover td{background:var(--surface)}
         <label>Message Type</label>
         <select id="fuType" onchange="fuPickType()">
           <option value="6mo">6-Month Check-In</option>
-          <option value="12mo">12-Month / Long Time No See</option>
+          <option value="12mo">12-Month Check-In</option>
           <option value="thanksgiving">Thanksgiving</option>
           <option value="christmas">Christmas / Holiday</option>
           <option value="newyear">New Year</option>
           <option value="spring">Spring Refresh</option>
           <option value="other">Other (write your own)</option>
         </select>
+      </div>
+      <div class="frow" id="fuOpts" style="grid-column:1/-1">
+        <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12px;font-weight:500;color:var(--ink)">
+          <label id="fuPriceWrap" style="display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--ink);margin:0"><input type="checkbox" id="fuPrice" checked style="width:auto" onchange="fuPickType()"> Include price <span id="fuPriceVal" style="color:var(--muted)"></span></label>
+          <label id="fuDiscWrap" style="display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--ink);margin:0"><input type="checkbox" id="fuDisc" checked style="width:auto" onchange="fuPickType()"> 15% off this clean</label>
+          <label id="fuDateWrap" style="display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--ink);margin:0">Book by <input type="date" id="fuDate" style="width:auto;padding:4px 6px" onchange="fuPickType()"></label>
+        </div>
       </div>
       <div class="frow" style="grid-column:1/-1">
         <label>Message (edit before sending)</label>
@@ -910,7 +926,9 @@ tr:hover td{background:var(--surface)}
     <div class="form-grid">
       <div class="frow"><label>Date</label><input type="date" id="fDate"></div>
       <div class="frow"><label>Time</label><input type="time" id="fTime"></div>
-      <div class="frow" style="grid-column:1/-1"><label>Customer Name</label><input type="text" id="fCustomer" placeholder="John Smith"></div>
+      <div class="frow" style="grid-column:1/-1"><label>Customer Name</label><input type="text" id="fCustomer" placeholder="Start typing name, phone or address" autocomplete="off"></div>
+      <div id="custLinked" class="cust-chip" style="display:none"></div>
+      <div id="custSuggest" class="cust-sug" style="display:none"></div>
       <div class="frow" style="grid-column:1/-1"><label>Address</label><input type="text" id="fAddress" placeholder="123 Main St, Wesley Chapel FL"></div>
       <div class="frow"><label>Phone Number</label><input type="tel" id="fPhone" inputmode="tel" autocomplete="off" placeholder="(727) 555-0100"></div>
       <div class="frow"><label>Email</label><input type="email" id="fEmail" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="john@email.com"></div>
@@ -973,7 +991,7 @@ tr:hover td{background:var(--surface)}
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeJobModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveJob()">Save Job</button>
+      <button class="btn btn-primary" id="saveJobBtn" onclick="saveJob()">Save Job</button>
     </div>
   </div>
 </div>
@@ -1171,6 +1189,7 @@ tr:hover td{background:var(--surface)}
   <button class="mob-more-item" onclick="mobNav('expenses',null);toggleMobMore()"><span>💸</span>Expenses</button>
   <button class="mob-more-item" onclick="mobNav('analytics',null);toggleMobMore()"><span>📈</span>Analytics</button>
   <button class="mob-more-item" onclick="mobNav('projections',null);toggleMobMore()"><span>🔭</span>Projections</button>
+  <button class="mob-more-item" onclick="mobNav('followup',null);toggleMobMore()"><span>🔄</span>Follow Up</button>
   <button class="mob-more-item" onclick="mobNav('plans',null);toggleMobMore()"><span>⭐</span>Service Plans</button>
 </div>
 
@@ -1231,7 +1250,7 @@ const SKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI
 const sb=supabase.createClient(SURL,SKEY);
 
 // ── STATE ──
-let jobs=[], expenses=[], payrollRecords=[], servicePlans=[];
+let jobs=[], expenses=[], payrollRecords=[], servicePlans=[], customers=null, linkCustomerId=null, savingJob=false;
 let editJobId=null, editExpId=null, selPay='', selCleaner='Both', selPlanInterest='One-Time';
 let wkStart=weekOf(new Date()), expWkStart=weekOf(new Date()), payWkStart=weekOf(new Date());
 let analyticsPeriod='week';
@@ -1332,6 +1351,7 @@ async function loadAll(){
     payrollRecords=p.data||[];
   }catch(err){payrollRecords=[];}
   await loadPlans();
+  await loadCustomers();
   renderDashboard();
 }
 
@@ -1806,6 +1826,7 @@ function openAdd(){
   editJobId=null;selPay='';
   document.getElementById('jobModalTitle').textContent='Add Job';
   resetJobForm();
+  setLinkedCustomer(null);
   document.getElementById('fDate').value=today();
   document.getElementById('jobOverlay').classList.add('open');
 }
@@ -1823,6 +1844,7 @@ function openEdit(id){
   document.getElementById('fService').value=j.service||'Exterior Only';
   document.getElementById('fTotal').value=j.total||'';
   document.getElementById('fNotes').value=j.notes||'';
+  setLinkedCustomer(j.customer_id||null,true);
   if(j.payment){selPay=j.payment;document.querySelectorAll('#jobOverlay .pill').forEach(p=>{if(p.textContent.trim().includes(j.payment))p.classList.add('sel')})}
   selStatus=j.status||'Completed';
   document.querySelectorAll('#statusPills .pill').forEach(p=>{p.classList.toggle('sel',p.textContent.includes(selStatus));});
@@ -1853,7 +1875,7 @@ function resetJobForm(){
   document.getElementById('pMike').textContent='$0';
   document.getElementById('pMason').textContent='$0';
 }
-function closeJobModal(){document.getElementById('jobOverlay').classList.remove('open');if(typeof fsClearFieldMarks==='function')fsClearFieldMarks()}
+function closeJobModal(){document.getElementById('jobOverlay').classList.remove('open');if(typeof fsClearFieldMarks==='function')fsClearFieldMarks();if(typeof hideCustSuggest==='function')hideCustSuggest()}
 function pickPay(btn,val){document.querySelectorAll('#jobOverlay .pill').forEach(p=>p.classList.remove('sel'));btn.classList.add('sel');selPay=val}
 function previewSplit(){
   const t=Number(document.getElementById('fTotal').value||0);
@@ -1960,6 +1982,13 @@ function fsInitFormValidation(){
 fsInitFormValidation();
 
 async function saveJob(){
+  if(savingJob)return; // blocks double taps that saved jobs twice
+  const btn=document.getElementById('saveJobBtn');
+  savingJob=true;if(btn){btn.disabled=true;btn.textContent='Saving…'}
+  try{await saveJobInner()}
+  finally{savingJob=false;if(btn){btn.disabled=false;btn.textContent='Save Job'}}
+}
+async function saveJobInner(){
   const customer=document.getElementById('fCustomer').value.trim();
   const total=document.getElementById('fTotal').value;
   if(!customer){toast('Customer name required','err');return}
@@ -1970,6 +1999,14 @@ async function saveJob(){
   const phone=document.getElementById('fPhone').value.trim();
   const email=document.getElementById('fEmail').value.trim();
   const data={date:document.getElementById('fDate').value,time:document.getElementById('fTime').value,customer,address,phone,email,service:document.getElementById('fService').value,total:Number(total),payment:selPay,notes:document.getElementById('fNotes').value.trim(),status:selStatus,cleaned_by:selCleaner,plan_interest:selPlanInterest};
+  // Link to a customer record
+  const existingJob=editJobId?jobs.find(x=>x.id===editJobId):null;
+  if(!editJobId){
+    const dupe=findSameDayJob(data,linkCustomerId);
+    if(dupe&&!confirm('You already logged a job for '+(dupe.customer||'this customer')+' on '+fmtDate(dupe.date)+' ($'+Number(dupe.total||0).toFixed(0)+').\n\nSave another job for the same day?'))return;
+  }
+  const cid=await resolveCustomerId(data,existingJob);
+  if(cid)data.customer_id=cid;
   const{error}=editJobId
     ?await sb.from('window_jobs').update(data).eq('id',editJobId)
     :await sb.from('window_jobs').insert([data]);
@@ -1977,9 +2014,11 @@ async function saveJob(){
   if(selPlanInterest==='Quarterly'||selPlanInterest==='Bi-Yearly'){
     await maybeCreatePotentialPlan(customer,address,phone,email,selPlanInterest,Number(total),data.date);
   }
+  const wasRepeat=!editJobId&&cid&&jobs.some(x=>x.customer_id===cid&&x.date!==data.date);
   closeJobModal();
   await refreshJobs();
-  toast(editJobId?'Job updated ✓':'Job added ✓','ok');
+  await loadCustomers();
+  toast(editJobId?'Job updated ✓':(wasRepeat?'Repeat visit logged ✓':'Job added ✓'),'ok');
 }
 
 async function maybeCreatePotentialPlan(customer,address,phone,email,tier,jobTotal,jobDate){
@@ -3210,7 +3249,7 @@ function renderJobSearch(){
       <td style="font-family:'JetBrains Mono',monospace;font-weight:600">${fmt(c.totalRev)}</td>
       <td style="font-family:'JetBrains Mono',monospace;font-size:11px">${fmtDate(c.lastDate)}</td>
       <td>${followUpHtml}</td>
-      <td style="white-space:nowrap"><button class="btn btn-primary btn-xs" onclick="openEdit('${c.jobs[0].id}')">View</button>${fsBestPhone(c.jobs[0])?` <button class="btn btn-ghost btn-xs" onclick="openFollowUpText('${c.jobs[0].id}')">💬 Text</button>`:''}</td>
+      <td style="white-space:nowrap"><button class="btn btn-primary btn-xs" onclick="openEdit('${c.jobs[0].id}')">View</button> <button class="btn btn-ghost btn-xs" onclick="openRepeat('${c.jobs[0].id}')">↻ Repeat</button>${fsBestPhone(c.jobs[0])?` <button class="btn btn-ghost btn-xs" onclick="openFollowUpText('${c.jobs[0].id}')">💬 Text</button>`:''}</td>
     </tr>`;}).join('')+
   '</tbody></table></div>';
 }
@@ -3341,16 +3380,49 @@ function fuMonthsText(job){
   return 'about '+Math.max(r,1)+' month'+(Math.max(r,1)===1?'':'s');
 }
 const FU_LABELS={'6mo':'6-Month Check-In','12mo':'12-Month Check-In','thanksgiving':'Thanksgiving','christmas':'Christmas / Holiday','newyear':'New Year','spring':'Spring Refresh','other':'Other'};
+const FU_SEASONAL={thanksgiving:1,christmas:1,newyear:1,spring:1};
+// Last real price this customer paid (most recent job at the same address, else same name)
+function fuLastPrice(job){
+  const addr=(job.address||'').toLowerCase().trim();
+  const name=(job.customer||'').toLowerCase().trim();
+  const same=(jobs||[]).filter(j=>{
+    const a=(j.address||'').toLowerCase().trim(),n=(j.customer||'').toLowerCase().trim();
+    return (addr&&a===addr)||(!addr&&name&&n===name)||j===job;
+  }).filter(j=>Number(j.total)>0);
+  same.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return same.length?Math.round(Number(same[0].total)):0;
+}
+function fuDateText(){
+  const v=document.getElementById('fuDate').value;
+  if(!v)return '';
+  const d=new Date(v+'T00:00:00');
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function fuNewYear(){const n=new Date();return n.getMonth()>=10?n.getFullYear()+1:n.getFullYear()}
 function fuTemplate(type,job){
   const f=fuFirstName(job);
-  const sig="it's Mike from Florida Shine Window Cleaning!";
-  if(type==='6mo')return 'Hey '+f+', '+sig+' It has been '+fuMonthsText(job)+' since we cleaned your windows. Wanted to check in and see if you would like us to come back out and get them sparkling again. Just reply here and I will get you on the schedule!';
-  if(type==='12mo')return 'Hey '+f+', '+sig+' It has been '+fuMonthsText(job)+' since we last cleaned your windows, so they are probably due. Want me to get you back on the schedule? Just reply here and I will find a time that works.';
-  if(type==='thanksgiving')return 'Happy Thanksgiving, '+f+'! '+sig.charAt(0).toUpperCase()+sig.slice(1)+' Just wanted to say thank you for being one of our customers. Hope you and your family have a great holiday!';
-  if(type==='christmas')return 'Merry Christmas, '+f+'! '+sig.charAt(0).toUpperCase()+sig.slice(1)+' Thank you for trusting us with your windows this year. Wishing you and your family a happy holiday season!';
-  if(type==='newyear')return 'Happy New Year, '+f+'! '+sig.charAt(0).toUpperCase()+sig.slice(1)+' Hope 2027 is off to a great start. If you would like to kick off the year with clear windows, just reply here and I will get you on the schedule!';
-  if(type==='spring')return 'Hey '+f+', '+sig+' With spring here, a lot of our customers are getting their windows refreshed. Want me to put you on the schedule? Just reply here!';
-  return 'Hey '+f+', '+sig+' ';
+  const sig="it's Mike with Florida Shine Window Cleaning!";
+  const hey='Hey '+f+', '+sig;
+  const usePrice=document.getElementById('fuPrice').checked;
+  const useDisc=document.getElementById('fuDisc').checked;
+  const p=fuLastPrice(job), deal=Math.round(p*0.85);
+  const by=fuDateText();
+  // Repeat-visit price line (no number, so the old price isn't locked in writing)
+  const same=usePrice?' Same price as last time.':'';
+  // Seasonal offer line
+  let offer='';
+  if(useDisc){
+    offer=' '+(by?'Book by '+by:'Book soon')+' and get 15% off this clean as a past customer'+(usePrice&&p?': $'+p+', now $'+deal+'.':'.');
+  }else if(usePrice){
+    offer=p?' Same $'+p+' as last time.':' Same price as last time.';
+  }
+  if(type==='6mo')return hey+" It's been "+fuMonthsText(job)+" since we cleaned your windows. The protective coat wears down in the Florida sun, so now's the time to reapply it, like sunscreen for your glass."+same+" We're booking your area over the next couple weeks. Want me to send you a few open times?";
+  if(type==='12mo')return hey+" It's been "+fuMonthsText(job)+" since your last cleaning. After a year of Florida sun, hard water and pollen start baking into the glass, and they get harder to remove the longer they sit."+same+" I can also put you on our twice-a-year plan so you never have to think about it. Want me to send you a few open times this week?";
+  if(type==='thanksgiving')return hey+" Thanksgiving's coming up, and nothing makes a house feel ready for family like spotless windows."+offer+" Our pre-holiday spots fill fast. Want me to send you a few open times?";
+  if(type==='christmas')return hey+" Getting the house ready for holiday guests? We'll get your windows sparkling before the parties start."+offer+" Spots before Christmas go fast. Want me to grab you one?";
+  if(type==='newyear')return hey+" Happy New Year! Start "+fuNewYear()+" with clear windows and a fresh protective coat before spring pollen hits."+offer+" Want me to send you a few open times?";
+  if(type==='spring')return hey+" Spring pollen is here, and it sticks to glass fast. It's the perfect time to clean your windows and reapply the protective coat."+offer+" Want me to send you a few open times?";
+  return hey+' ';
 }
 // Suggest the most sensible default type for how long it has been
 function fuDefaultType(job){
@@ -3360,7 +3432,14 @@ function fuDefaultType(job){
 }
 function fuPickType(){
   if(!fuJob)return;
-  document.getElementById('fuMsg').value=fuTemplate(document.getElementById('fuType').value,fuJob);
+  const type=document.getElementById('fuType').value;
+  const seasonal=!!FU_SEASONAL[type];
+  document.getElementById('fuOpts').style.display=type==='other'?'none':'';
+  document.getElementById('fuDiscWrap').style.display=seasonal?'flex':'none';
+  document.getElementById('fuDateWrap').style.display=seasonal&&document.getElementById('fuDisc').checked?'flex':'none';
+  const p=fuLastPrice(fuJob);
+  document.getElementById('fuPriceVal').textContent=p?'(last: $'+p+(seasonal&&document.getElementById('fuDisc').checked?' → $'+Math.round(p*0.85):'')+')':'(no price on file)';
+  document.getElementById('fuMsg').value=fuTemplate(type,fuJob);
 }
 async function openFollowUpText(id){
   const job=(jobs||[]).find(x=>String(x.id)===String(id));
@@ -3372,6 +3451,9 @@ async function openFollowUpText(id){
   document.getElementById('fuMeta').textContent=ph+(job.date?'  ·  last clean '+fmtDate(job.date):'');
   document.getElementById('fuLast').textContent='';
   document.getElementById('fuType').value=fuDefaultType(job);
+  document.getElementById('fuPrice').checked=true;
+  document.getElementById('fuDisc').checked=true;
+  {const d=new Date();d.setDate(d.getDate()+12);document.getElementById('fuDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   fuPickType();
   document.getElementById('fuMark').checked=true;
   document.getElementById('fuOverlay').classList.add('open');
@@ -3422,6 +3504,172 @@ async function sendFollowUpText(openSms){
       if(active==='page-followup'&&typeof renderFollowUp==='function')renderFollowUp();}
   }
 }
+
+// ══════════════════════════════════════════════
+// CUSTOMERS (repeat tracking)
+// ══════════════════════════════════════════════
+async function loadCustomers(){
+  try{
+    const{data,error}=await sb.from('customers').select('*').order('name',{ascending:true});
+    if(error){console.warn('customers table not available',error);customers=null;return}
+    customers=data||[];
+    await linkUnlinkedJobs();
+  }catch(e){console.warn(e);customers=null}
+}
+function custNormAddr(a){
+  a=String(a||'').toLowerCase().replace(/\bthe villages\b.*$/,'').replace(/\b(fl|florida)\b.*$/,'').replace(/[^a-z0-9 ]/g,' ');
+  const m={trail:'trl',drive:'dr',street:'st',lane:'ln',court:'ct',circle:'cir',avenue:'ave',road:'rd',terrace:'ter',place:'pl',boulevard:'blvd'};
+  return a.split(/\s+/).filter(Boolean).map(w=>m[w]||w).join(' ');
+}
+function custNormName(n){return String(n||'').toLowerCase().replace(/[^a-z ]/g,'').trim()}
+function custLast(n){const p=custNormName(n).split(/\s+/);return p[p.length-1]||''}
+function custPhone(p){const r=fsCheckPhone(p);return r.ok?r.digits:''}
+function custEmail(e){const r=fsCheckEmail(e);return r.ok?r.value.toLowerCase():''}
+// Jobs belonging to a customer
+function customerJobs(cid){return (jobs||[]).filter(j=>j.customer_id===cid).sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+function customerStats(cid){
+  const js=customerJobs(cid);
+  const days=[...new Set(js.map(j=>j.date).filter(Boolean))];
+  return{jobs:js,visits:days.length,spent:js.reduce((s,j)=>s+Number(j.total||0),0),last:js[0]||null};
+}
+// Same rules used to link the existing jobs:
+// phone/email match + same last name or same street address, or same name + same street address
+function matchCustomer(d){
+  if(!customers||!customers.length)return null;
+  const p=custPhone(d.phone),e=custEmail(d.email),a=custNormAddr(d.address),n=custNormName(d.customer||d.name),l=custLast(d.customer||d.name);
+  const hasNum=/^\d+ /.test(a);
+  let best=null;
+  for(const c of customers){
+    const cp=custPhone(c.phone),ce=custEmail(c.email),ca=custNormAddr(c.address),cn=custNormName(c.name);
+    const contact=(p&&p===cp)||(e&&e===ce);
+    const sameAddr=hasNum&&a===ca;
+    if(contact&&(l===custLast(c.name)||sameAddr))return c;
+    if(!best&&n&&n===cn&&sameAddr)best=c;
+  }
+  return best;
+}
+async function createCustomer(d){
+  const ph=fsCheckPhone(d.phone),em=fsCheckEmail(d.email);
+  const row={name:(d.customer||'').trim()||'Unknown',phone:ph.ok&&ph.formatted?ph.formatted:null,email:em.ok&&em.value?em.value:null,address:(d.address||'').trim()||null};
+  const{data,error}=await sb.from('customers').insert([row]).select();
+  if(error||!data||!data[0]){console.error('customer create failed',error);return null}
+  customers.push(data[0]);
+  return data[0].id;
+}
+// Keep the customer's contact info current (they may have moved or changed number)
+async function refreshCustomerContact(cid,d){
+  const c=(customers||[]).find(x=>x.id===cid);if(!c)return;
+  const ph=fsCheckPhone(d.phone),em=fsCheckEmail(d.email);
+  const upd={};
+  if(ph.ok&&ph.formatted&&ph.formatted!==c.phone)upd.phone=ph.formatted;
+  if(em.ok&&em.value&&em.value.toLowerCase()!==(c.email||'').toLowerCase())upd.email=em.value;
+  if((d.address||'').trim()&&(d.address||'').trim()!==(c.address||''))upd.address=d.address.trim();
+  if(!Object.keys(upd).length)return;
+  const{error}=await sb.from('customers').update(upd).eq('id',cid);
+  if(!error)Object.assign(c,upd);
+}
+async function resolveCustomerId(data,existingJob){
+  if(customers===null)return null; // table missing: save job as before
+  try{
+    if(existingJob&&existingJob.customer_id)return existingJob.customer_id;
+    let cid=linkCustomerId;
+    if(!cid){const m=matchCustomer(data);cid=m?m.id:null}
+    if(cid){await refreshCustomerContact(cid,data);return cid}
+    return await createCustomer(data);
+  }catch(e){console.error(e);return null}
+}
+// Self-heal: any job saved without a customer (older app version, offline) gets linked
+async function linkUnlinkedJobs(){
+  const loose=(jobs||[]).filter(j=>!j.customer_id);
+  for(const j of loose.slice(0,25)){
+    let c=matchCustomer(j);
+    let cid=c?c.id:await createCustomer(j);
+    if(!cid)continue;
+    const{error}=await sb.from('window_jobs').update({customer_id:cid}).eq('id',j.id);
+    if(!error)j.customer_id=cid;
+  }
+}
+function findSameDayJob(data,cid){
+  const n=custNormName(data.customer),a=custNormAddr(data.address);
+  return (jobs||[]).find(j=>j.date===data.date&&(
+    (cid&&j.customer_id===cid)||
+    (n&&custNormName(j.customer)===n&&(!a||custNormAddr(j.address)===a))
+  ))||null;
+}
+function setLinkedCustomer(cid,isEdit){
+  linkCustomerId=cid||null;
+  const chip=document.getElementById('custLinked');if(!chip)return;
+  hideCustSuggest();
+  const c=cid&&(customers||[]).find(x=>x.id===cid);
+  if(!c){chip.style.display='none';chip.innerHTML='';return}
+  const st=customerStats(cid);
+  const label=st.visits>0?(isEdit?'Customer':'↻ Repeat customer'):'Customer';
+  chip.innerHTML='<span>'+label+': <b>'+escHtml(c.name)+'</b> · '+st.visits+' visit'+(st.visits===1?'':'s')+(st.last?' · last '+fmtDate(st.last.date):'')+'</span>'+(isEdit?'':'<button type="button" onclick="setLinkedCustomer(null)">Not them</button>');
+  chip.style.display='flex';
+}
+function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hideCustSuggest(){const el=document.getElementById('custSuggest');if(el){el.style.display='none';el.innerHTML=''}}
+function custSearch(q){
+  q=String(q||'').trim().toLowerCase();
+  if(!customers||q.length<2)return[];
+  const qd=q.replace(/\D/g,'');
+  return customers.filter(c=>{
+    if((c.name||'').toLowerCase().indexOf(q)!==-1)return true;
+    if(q.length>=3&&(c.address||'').toLowerCase().indexOf(q)!==-1)return true;
+    if(qd.length>=4&&(c.phone||'').replace(/\D/g,'').indexOf(qd)!==-1)return true;
+    if(q.length>=3&&(c.email||'').toLowerCase().indexOf(q)!==-1)return true;
+    return false;
+  }).map(c=>({c,st:customerStats(c.id)}))
+   .sort((x,y)=>(y.st.last?.date||'').localeCompare(x.st.last?.date||''))
+   .slice(0,5);
+}
+function showCustSuggest(q){
+  const el=document.getElementById('custSuggest');if(!el)return;
+  if(editJobId||linkCustomerId){hideCustSuggest();return}
+  const res=custSearch(q);
+  if(!res.length){hideCustSuggest();return}
+  el.innerHTML='<div style="padding:7px 12px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#f7f9fc">Past customers · tap to fill in</div>'+
+    res.map(({c,st})=>'<button type="button" class="cust-sug-item" onmousedown="event.preventDefault()" onclick="pickCustomer(\''+c.id+'\')"><div class="cust-sug-name">'+escHtml(c.name)+'</div><div class="cust-sug-meta">'+escHtml(c.address||'No address')+(c.phone?' · '+escHtml(c.phone):'')+' · '+st.visits+' visit'+(st.visits===1?'':'s')+(st.last?' · last '+fmtDate(st.last.date)+' $'+Number(st.last.total||0).toFixed(0):'')+'</div></button>').join('');
+  el.style.display='block';
+}
+// Fill the form from a past customer
+function pickCustomer(cid){
+  const c=(customers||[]).find(x=>x.id===cid);if(!c)return;
+  const st=customerStats(cid);const last=st.last;
+  document.getElementById('fCustomer').value=c.name||'';
+  document.getElementById('fAddress').value=c.address||(last&&last.address)||'';
+  document.getElementById('fPhone').value=c.phone||'';
+  document.getElementById('fEmail').value=c.email||'';
+  if(last){
+    if(last.service)document.getElementById('fService').value=last.service;
+    if(last.total&&!document.getElementById('fTotal').value){document.getElementById('fTotal').value=Number(last.total);if(typeof previewSplit==='function')previewSplit()}
+  }
+  if(typeof fsClearFieldMarks==='function')fsClearFieldMarks();
+  setLinkedCustomer(cid);
+}
+// Start a new job for the same customer as an existing job
+function openRepeat(jobId){
+  const j=jobs.find(x=>x.id===jobId);if(!j)return;
+  openAdd();
+  if(j.customer_id&&(customers||[]).some(c=>c.id===j.customer_id))pickCustomer(j.customer_id);
+  else{
+    document.getElementById('fCustomer').value=j.customer||'';
+    document.getElementById('fAddress').value=j.address||'';
+    document.getElementById('fPhone').value=j.phone||'';
+    document.getElementById('fEmail').value=j.email||'';
+    if(j.service)document.getElementById('fService').value=j.service;
+    if(j.total)document.getElementById('fTotal').value=Number(j.total);
+  }
+  if(typeof previewSplit==='function')previewSplit();
+}
+function initCustomerPicker(){
+  ['fCustomer','fPhone','fAddress'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.addEventListener('input',()=>showCustSuggest(el.value));
+    el.addEventListener('blur',()=>setTimeout(hideCustSuggest,150));
+  });
+}
+initCustomerPicker();
 
 // ══════════════════════════════════════════════
 // DUPLICATE DETECTION
