@@ -190,6 +190,30 @@ tr:hover td{background:var(--surface)}
 .cust-chip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eef6ee;border:1px solid #cfe5d6;border-radius:10px;padding:9px 12px;margin-top:-6px;font-size:12px;color:#1f5c3b}
 .cust-chip b{color:#163f29}
 .cust-chip button{border:none;background:none;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;padding:6px;font-family:'Sora',sans-serif}
+.fu-mobile{display:none}
+.fu-seg{display:flex;background:#e9eef5;border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.fu-seg button{flex:1;border:none;background:none;padding:10px 6px;border-radius:9px;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;min-height:44px}
+.fu-seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(4,44,83,.12)}
+.fu-seg button span{display:block;font-size:10px;font-weight:500;margin-top:1px}
+.fu-search{width:100%;padding:12px 14px;border:1px solid #dfe5ee;border-radius:12px;font-size:16px;font-family:'Sora',sans-serif;margin-bottom:12px;background:#fff}
+.fu-card{background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(4,44,83,.04)}
+.fu-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.fu-name{font-size:15px;font-weight:700;color:var(--navy);line-height:1.25}
+.fu-paid{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;color:var(--navy);white-space:nowrap}
+.fu-addr{font-size:12px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fu-when{font-size:12px;color:var(--ink);margin-top:6px}
+.fu-when b{color:var(--gold)}
+.fu-acts{display:flex;gap:8px;margin-top:12px}
+.fu-acts .fu-main{flex:1;min-height:44px;border:none;border-radius:10px;background:var(--gold);color:#fff;font-family:'Sora',sans-serif;font-weight:700;font-size:14px;cursor:pointer}
+.fu-acts .fu-ico{width:44px;min-height:44px;border:1px solid #dfe5ee;border-radius:10px;background:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;flex:0 0 44px}
+.fu-nophone{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#f3f5f8;color:var(--muted);font-size:12px}
+.fu-more{width:100%;min-height:44px;border:1px dashed #cdd6e2;background:none;border-radius:12px;color:var(--sky);font-family:'Sora',sans-serif;font-weight:600;font-size:13px;margin:4px 0 12px;cursor:pointer}
+.fu-empty{text-align:center;color:var(--muted);font-size:13px;padding:28px 10px}
+@media(max-width:768px){
+  #fuDesktop{display:none!important}
+  .fu-mobile{display:block}
+  #followupKpis{display:none!important}
+}
 .mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--navy);border-top:1px solid rgba(255,255,255,.08);z-index:9990;padding:6px 0 env(safe-area-inset-bottom,8px) 0;box-shadow:0 -4px 20px rgba(0,0,0,.3)}
 .mob-nav-items{display:flex;justify-content:space-around;align-items:center}
 .mob-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 8px;border-radius:8px;transition:all .15s;color:rgba(255,255,255,.4);border:none;background:none;font-family:'Sora',sans-serif;min-width:52px}
@@ -837,7 +861,16 @@ tr:hover td{background:var(--surface)}
   <!-- ══════════════════════════════════════════════ -->
   <div class="page" id="page-followup">
     <div class="kpi-grid kpi-grid-3" style="margin-bottom:20px" id="followupKpis"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="fu-mobile" id="fuMobile">
+      <div class="fu-seg">
+        <button id="fuSeg6" class="on" onclick="fuMobTab('six')">3–6 Months<span id="fuSeg6n">0 customers</span></button>
+        <button id="fuSeg12" onclick="fuMobTab('twelve')">6–12 Months<span id="fuSeg12n">0 customers</span></button>
+      </div>
+      <div id="fuMobContacted" style="font-size:12px;color:var(--muted);margin:-4px 2px 10px">✓ 0 contacted this month</div>
+      <input class="fu-search" id="fuMobSearch" type="search" placeholder="Search name or street" oninput="fuMobLimit=30;renderFuMobile()" autocomplete="off">
+      <div id="fuMobList"></div>
+    </div>
+    <div id="fuDesktop" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
       <!-- 6 MONTH BUCKET -->
       <div class="card">
         <div class="card-head">
@@ -3269,6 +3302,48 @@ function markContacted(customerKey){
   toast('Marked as contacted ✓','ok');
 }
 
+// ── Follow Up: phone layout ──
+let fuMobData={six:[],twelve:[]},fuMobSel='six',fuMobLimit=30;
+function fuMobTab(which){
+  fuMobSel=which;fuMobLimit=30;
+  document.getElementById('fuSeg6').classList.toggle('on',which==='six');
+  document.getElementById('fuSeg12').classList.toggle('on',which==='twelve');
+  renderFuMobile();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function fuMoreClick(){fuMobLimit+=30;renderFuMobile()}
+function renderFuMobile(){
+  const list=document.getElementById('fuMobList');if(!list)return;
+  document.getElementById('fuSeg6n').textContent=fuMobData.six.length+' customers';
+  {const ct=getContacted();const n=Object.values(ct).filter(t=>Date.now()-t<30*24*60*60*1000).length;document.getElementById('fuMobContacted').textContent='✓ '+n+' contacted this month';}
+  document.getElementById('fuSeg12n').textContent=fuMobData.twelve.length+' customers';
+  const q=(document.getElementById('fuMobSearch').value||'').trim().toLowerCase();
+  let rows=fuMobData[fuMobSel]||[];
+  if(q)rows=rows.filter(c=>(c.customer||'').toLowerCase().includes(q)||(c.address||'').toLowerCase().includes(q));
+  if(!rows.length){list.innerHTML='<div class="fu-empty">'+(q?'No matches':'Nobody in this window right now 🎉')+'</div>';return}
+  const now=new Date();
+  const shown=rows.slice(0,fuMobLimit);
+  list.innerHTML=shown.map(c=>{
+    const key=(c.address||c.customer||'').toLowerCase().trim().replace(/'/g,"\\'");
+    const days=Math.round((now-new Date(c.date+'T00:00:00'))/(1000*60*60*24));
+    const months=Math.floor(days/30.44);
+    const ph=fsBestPhone(c);
+    const first=escHtml((c.customer||'').split(' ')[0]).replace(/'/g,'');
+    return '<div class="fu-card">'+
+      '<div class="fu-top"><div style="min-width:0"><div class="fu-name">'+escHtml(c.customer||'—')+(c.visitCount>1?' <span class="badge b-check" style="font-size:9px;vertical-align:middle">↩ x'+c.visitCount+'</span>':'')+'</div>'+
+      '<div class="fu-addr">'+escHtml(c.address||'No address')+'</div></div>'+
+      '<div class="fu-paid">'+fmt(c.totalRev)+'</div></div>'+
+      '<div class="fu-when">Last clean '+fmtDate(c.date)+' · <b>'+months+' mo ago</b></div>'+
+      '<div class="fu-acts">'+
+        (ph?'<button class="fu-main" onclick="openFollowUpText(\''+c.id+'\')">💬 Follow-Up Text</button>'+
+            '<a class="fu-ico" href="tel:'+fsDigits(ph)+'" aria-label="Call">📞</a>'+
+            '<button class="fu-ico" aria-label="Request review" onclick="requestReview(\''+fsDigits(ph)+'\',\''+first+'\')">⭐</button>'
+          :'<div class="fu-nophone">No valid phone</div>')+
+        '<button class="fu-ico" aria-label="Mark contacted" onclick="markContacted(\''+key+'\')">✓</button>'+
+      '</div></div>';
+  }).join('')+(rows.length>shown.length?'<button class="fu-more" onclick="fuMoreClick()">Show more ('+(rows.length-shown.length)+' left)</button>':'');
+}
+
 function renderFollowUp(){
   const now=new Date();
   const contacted=getContacted();
@@ -3339,6 +3414,8 @@ function renderFollowUp(){
     </tr>`;
   };
 
+  fuMobData={six:sixMonth,twelve:twelveMonth};
+  renderFuMobile();
   document.getElementById('sixMonthBody').innerHTML=sixMonth.length
     ?sixMonth.map(rowHtml).join('')
     :'<tr class="empty-row"><td colspan="5">No customers in this window</td></tr>';
