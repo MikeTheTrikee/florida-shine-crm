@@ -190,6 +190,39 @@ tr:hover td{background:var(--surface)}
 .cust-chip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eef6ee;border:1px solid #cfe5d6;border-radius:10px;padding:9px 12px;margin-top:-6px;font-size:12px;color:#1f5c3b}
 .cust-chip b{color:#163f29}
 .cust-chip button{border:none;background:none;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;padding:6px;font-family:'Sora',sans-serif}
+.cu-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.cu-chips button{flex:0 0 auto;border:1px solid #dfe5ee;background:#fff;border-radius:999px;padding:9px 14px;font-family:'Sora',sans-serif;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;min-height:40px}
+.cu-chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.cu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.cu-grid .fu-card{margin-bottom:0;cursor:pointer}
+.cu-stats{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cu-pill{font-size:11px;font-weight:600;padding:4px 9px;border-radius:999px;background:#f1f4f8;color:var(--ink)}
+.cu-due-red{background:#fdecea;color:#b03a2e}.cu-due-yel{background:#fff4dc;color:#9a6a00}.cu-due-grn{background:#e8f4ec;color:#22663f}
+.cu-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.cu-sum div{background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:10px;text-align:center}
+.cu-sum b{display:block;font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--navy)}
+.cu-sum span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cp-name{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;color:var(--navy);line-height:1}
+.cp-contact{font-size:13px;margin-top:6px;line-height:1.7}
+.cp-contact a{color:var(--sky);text-decoration:none}
+.cp-boxes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+.cp-boxes div{background:#f6f8fb;border-radius:12px;padding:10px 12px}
+.cp-boxes b{display:block;font-family:'JetBrains Mono',monospace;font-size:17px;color:var(--navy)}
+.cp-boxes span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cp-sec{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.cp-visit{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #e9edf3;border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.cp-visit .d{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--navy)}
+.cp-visit .s{font-size:11px;color:var(--muted);margin-top:2px}
+.cp-visit .t{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;white-space:nowrap}
+.cp-edit input,.cp-edit textarea{width:100%;font-size:16px}
+.rp-bars .row{display:grid;grid-template-columns:56px 1fr 70px;gap:8px;align-items:center;font-size:11px;margin-bottom:6px}
+.rp-bars .bar{height:14px;border-radius:7px;background:#eef1f5;overflow:hidden;display:flex}
+.rp-bars .bn{background:var(--sky)}.rp-bars .br{background:var(--gold)}
+@media(max-width:768px){.cu-sum{grid-template-columns:repeat(2,1fr)}.cu-grid{grid-template-columns:1fr}}
+.main-wrap{min-width:0;max-width:100%}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+@media(max-width:768px){.toolbar{flex-wrap:wrap;gap:8px}.toolbar>*{min-width:0}}
 .fu-mobile{display:none}
 .fu-seg{display:flex;background:#e9eef5;border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
 .fu-seg button{flex:1;border:none;background:none;padding:10px 6px;border-radius:9px;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;min-height:44px}
@@ -409,7 +442,10 @@ tr:hover td{background:var(--surface)}
       <span class="sb-icon">📊</span><span>Dashboard</span>
     </div>
     <div class="sb-item" onclick="nav('jobs')">
-      <span class="sb-icon">📋</span><span>Customers</span>
+      <span class="sb-icon">📋</span><span>Jobs</span>
+    </div>
+    <div class="sb-item" onclick="nav('customers')">
+      <span class="sb-icon">👥</span><span>Customers</span>
     </div>
     <div class="sb-item" onclick="nav('expenses')">
       <span class="sb-icon">💸</span><span>Expenses</span>
@@ -710,6 +746,7 @@ tr:hover td{background:var(--surface)}
       <button class="btn btn-navy btn-sm" onclick="openAIBot()">🤖 AI Analysis</button>
     </div>
     <div class="kpi-grid kpi-grid-4" style="margin-bottom:20px" id="aKpis"></div>
+    <div class="card" style="margin-bottom:20px;padding:16px 18px" id="aRepeat"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
       <div class="card card-pad">
         <div class="card-title" style="margin-bottom:14px">Payroll Summary</div>
@@ -859,6 +896,20 @@ tr:hover td{background:var(--surface)}
   <!-- ══════════════════════════════════════════════ -->
   <!-- FOLLOW UP PAGE -->
   <!-- ══════════════════════════════════════════════ -->
+  <div class="page" id="page-customers">
+    <div class="cu-sum" id="cuSum"></div>
+    <input class="fu-search" id="cuSearch" type="search" placeholder="Search name, street, phone or email" oninput="cuLimit=30;renderCustomersPage()" autocomplete="off">
+    <div class="cu-chips" id="cuChips">
+      <button class="on" data-f="all" onclick="cuSetFilter('all')">All</button>
+      <button data-f="repeat" onclick="cuSetFilter('repeat')">↩ Repeat</button>
+      <button data-f="due" onclick="cuSetFilter('due')">⏰ Due now</button>
+      <button data-f="plan" onclick="cuSetFilter('plan')">⭐ On a plan</button>
+      <button data-f="top" onclick="cuSetFilter('top')">💰 Top spenders</button>
+    </div>
+    <div class="cu-grid" id="cuList"></div>
+    <div id="cuMore"></div>
+  </div>
+
   <div class="page" id="page-followup">
     <div class="kpi-grid kpi-grid-3" style="margin-bottom:20px" id="followupKpis"></div>
     <div class="fu-mobile" id="fuMobile">
@@ -905,6 +956,16 @@ tr:hover td{background:var(--surface)}
 </div><!-- end main-wrap -->
 
 <!-- ══════════ MODALS ══════════ -->
+
+<!-- CUSTOMER PROFILE MODAL -->
+<div class="overlay" id="custOverlay">
+  <div class="modal">
+    <div id="cpBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCustomer()">Close</button>
+    </div>
+  </div>
+</div>
 
 <!-- FOLLOW-UP TEXT MODAL -->
 <div class="overlay" id="fuOverlay">
@@ -1219,6 +1280,7 @@ tr:hover td{background:var(--surface)}
   </div>
 </div>
 <div class="mob-more-menu" id="mobMoreMenu">
+  <button class="mob-more-item" onclick="mobNav('customers',null);toggleMobMore()"><span>👥</span>Customers</button>
   <button class="mob-more-item" onclick="mobNav('expenses',null);toggleMobMore()"><span>💸</span>Expenses</button>
   <button class="mob-more-item" onclick="mobNav('analytics',null);toggleMobMore()"><span>📈</span>Analytics</button>
   <button class="mob-more-item" onclick="mobNav('projections',null);toggleMobMore()"><span>🔭</span>Projections</button>
@@ -1320,7 +1382,7 @@ function nav(page){
   });
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
-  const titles={dashboard:'Dashboard',jobs:'Customers',expenses:'Expenses',payroll:'Payroll',analytics:'Analytics',calendar:'Calendar',plans:'Service Plans',projections:'Projections',followup:'Follow Up'};
+  const titles={customers:'Customers',dashboard:'Dashboard',jobs:'Jobs',expenses:'Expenses',payroll:'Payroll',analytics:'Analytics',calendar:'Calendar',plans:'Service Plans',projections:'Projections',followup:'Follow Up'};
   document.getElementById('topTitle').textContent=titles[page]||page;
   document.getElementById('topAddBtn').style.display=['jobs','dashboard','calendar'].includes(page)?'':'none';
   if(page==='dashboard')renderDashboard();
@@ -1332,6 +1394,7 @@ function nav(page){
   if(page==='plans')renderPlans();
   if(page==='projections')renderProjectionsPage();
   if(page==='followup')renderFollowUp();
+  if(page==='customers')renderCustomersPage();
 }
 
 // ── GOAL EDIT ──
@@ -1770,6 +1833,7 @@ function getAnalyticsData(){
 }
 
 function renderAnalytics(){
+  try{renderRepeatAnalytics()}catch(e){console.error(e)}
   const{jobs:aJobs,expenses:aExp}=getAnalyticsData();
   const rev=aJobs.reduce((s,j)=>s+Number(j.total||0),0);
   const expTotal=aExp.reduce((s,e)=>s+Number(e.amount||0),0);
@@ -2224,7 +2288,7 @@ function toast(msg,type='info'){
 }
 
 // ── CLOSE MODALS ON BACKDROP ──
-['jobOverlay','expOverlay','aiOverlay','payNotesOverlay','taxOverlay','planOverlay','scheduleOverlay','dupOverlay','recurringOverlay'].forEach(id=>{
+['jobOverlay','expOverlay','aiOverlay','payNotesOverlay','taxOverlay','planOverlay','scheduleOverlay','dupOverlay','recurringOverlay','custOverlay'].forEach(id=>{
   document.getElementById(id).addEventListener('click',e=>{if(e.target.id===id)e.target.classList.remove('open')});
 });
 
@@ -3583,6 +3647,194 @@ async function sendFollowUpText(openSms){
 }
 
 // ══════════════════════════════════════════════
+// CUSTOMERS TAB + PROFILE + REPEAT ANALYTICS
+// ══════════════════════════════════════════════
+let cuFilter='all',cuLimit=30,cpCurrent=null,cpEditing=false;
+function cuMonthsBetween(a,b){return (b-a)/(1000*60*60*24*30.44)}
+function cuPlanFor(c){
+  const d=custPhone(c.phone),n=custNormName(c.name);
+  return (servicePlans||[]).find(p=>p.status!=='Cancelled'&&((d&&custPhone(p.phone)===d)||(n&&custNormName(p.customer)===n)))||null;
+}
+// One summary row per customer
+function cuRows(){
+  if(!customers)return[];
+  const byC={};
+  (jobs||[]).forEach(j=>{if(j.customer_id&&j.status!=='Scheduled'){(byC[j.customer_id]=byC[j.customer_id]||[]).push(j)}});
+  const now=new Date();
+  return customers.map(c=>{
+    const js=(byC[c.id]||[]).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    const days=[...new Set(js.map(j=>j.date).filter(Boolean))].sort();
+    const spent=js.reduce((s,j)=>s+Number(j.total||0),0);
+    const last=days.length?days[days.length-1]:null;
+    const mo=last?cuMonthsBetween(new Date(last+'T00:00:00'),now):null;
+    let gap=null;if(days.length>1){gap=Math.round((new Date(days[days.length-1])-new Date(days[0]))/(1000*60*60*24)/(days.length-1))}
+    const plan=cuPlanFor(c);
+    return{c,jobs:js,visits:days.length,spent,last,mo,gap,plan,latestJob:js[0]||null};
+  }).filter(r=>r.jobs.length||r.plan);
+}
+function cuDuePill(r){
+  if(r.mo==null)return'';
+  if(r.mo>=6)return'<span class="cu-pill cu-due-red">Due now · '+Math.floor(r.mo)+' mo</span>';
+  if(r.mo>=4)return'<span class="cu-pill cu-due-yel">Due soon · '+Math.floor(r.mo)+' mo</span>';
+  return'<span class="cu-pill cu-due-grn">Good · '+Math.max(0,Math.floor(r.mo))+' mo</span>';
+}
+function cuSetFilter(f){
+  cuFilter=f;cuLimit=30;
+  document.querySelectorAll('#cuChips button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  renderCustomersPage();
+}
+function renderCustomersPage(){
+  const list=document.getElementById('cuList');if(!list)return;
+  if(!customers){list.innerHTML='<div class="fu-empty">Customer list is not available right now. Check your connection and reload.</div>';document.getElementById('cuSum').innerHTML='';document.getElementById('cuMore').innerHTML='';return}
+  const all=cuRows();
+  const repeat=all.filter(r=>r.visits>1);
+  const life=all.length?all.reduce((s,r)=>s+r.spent,0)/all.length:0;
+  document.getElementById('cuSum').innerHTML=
+    '<div><b>'+all.length+'</b><span>Customers</span></div>'+
+    '<div><b>'+repeat.length+'</b><span>Repeat</span></div>'+
+    '<div><b>'+(all.length?(repeat.length/all.length*100).toFixed(1):'0')+'%</b><span>Repeat rate</span></div>'+
+    '<div><b>'+fmt(life)+'</b><span>Avg lifetime $</span></div>';
+  const q=(document.getElementById('cuSearch').value||'').trim().toLowerCase(),qd=q.replace(/\D/g,'');
+  let rows=all;
+  if(cuFilter==='repeat')rows=rows.filter(r=>r.visits>1);
+  if(cuFilter==='due')rows=rows.filter(r=>r.mo!=null&&r.mo>=6);
+  if(cuFilter==='plan')rows=rows.filter(r=>r.plan);
+  if(q)rows=rows.filter(r=>(r.c.name||'').toLowerCase().includes(q)||(r.c.address||'').toLowerCase().includes(q)||(r.c.email||'').toLowerCase().includes(q)||(qd.length>=3&&(r.c.phone||'').replace(/\D/g,'').includes(qd)));
+  if(cuFilter==='top')rows=rows.slice().sort((a,b)=>b.spent-a.spent);
+  else if(cuFilter==='due')rows=rows.slice().sort((a,b)=>(a.last||'').localeCompare(b.last||''));
+  else rows=rows.slice().sort((a,b)=>(b.last||'').localeCompare(a.last||''));
+  if(!rows.length){list.innerHTML='<div class="fu-empty">'+(q?'No matches':'No customers here yet')+'</div>';document.getElementById('cuMore').innerHTML='';return}
+  const shown=rows.slice(0,cuLimit);
+  list.innerHTML=shown.map(r=>'<div class="fu-card" onclick="openCustomer(\''+r.c.id+'\')">'+
+    '<div class="fu-top"><div style="min-width:0"><div class="fu-name">'+escHtml(r.c.name)+(r.visits>1?' <span class="badge b-check" style="font-size:9px;vertical-align:middle">↩ x'+r.visits+'</span>':'')+'</div>'+
+    '<div class="fu-addr">'+escHtml(r.c.address||'No address')+'</div></div>'+
+    '<div class="fu-paid">'+fmt(r.spent)+'</div></div>'+
+    '<div class="cu-stats">'+cuDuePill(r)+(r.last?'<span class="cu-pill">Last '+fmtDate(r.last)+'</span>':'')+(r.plan?'<span class="cu-pill" style="background:#fff4dc;color:#9a6a00">⭐ '+escHtml(r.plan.plan_type||'Plan')+' · '+escHtml(r.plan.status)+'</span>':'')+'</div>'+
+  '</div>').join('');
+  document.getElementById('cuMore').innerHTML=rows.length>shown.length?'<button class="fu-more" style="margin-top:10px" onclick="cuLimit+=30;renderCustomersPage()">Show more ('+(rows.length-shown.length)+' left)</button>':'';
+}
+async function openCustomer(cid){
+  cpCurrent=cid;cpEditing=false;
+  renderCustomerProfile();
+  document.getElementById('custOverlay').classList.add('open');
+  // texts sent to this customer
+  const c=(customers||[]).find(x=>x.id===cid);const d=c&&custPhone(c.phone);
+  if(!d)return;
+  try{
+    const{data,error}=await sb.from('follow_up_log').select('*').eq('phone',d).order('created_at',{ascending:false});
+    const el=document.getElementById('cpTexts');
+    if(!el||cpCurrent!==cid)return;
+    if(error||!data||!data.length){el.innerHTML='<div style="font-size:12px;color:var(--muted)">No follow-up texts sent yet</div>';return}
+    el.innerHTML=data.slice(0,10).map(l=>'<div class="cp-visit" style="cursor:default"><div><div class="d">'+fmtDate((l.created_at||'').slice(0,10))+'</div><div class="s">'+escHtml(FU_LABELS[l.template]||l.template||'Text')+'</div></div></div>').join('');
+  }catch(e){}
+}
+function closeCustomer(){document.getElementById('custOverlay').classList.remove('open');cpCurrent=null}
+function renderCustomerProfile(){
+  const el=document.getElementById('cpBody');
+  const r=cuRows().find(x=>x.c.id===cpCurrent);
+  if(!r){el.innerHTML='<div class="fu-empty">Customer not found</div>';return}
+  const c=r.c,ph=c.phone&&custPhone(c.phone);
+  if(cpEditing){
+    el.innerHTML='<div class="modal-title">Edit Customer</div><div class="form-grid cp-edit">'+
+      '<div class="frow" style="grid-column:1/-1"><label>Name</label><input id="cpName" value="'+escHtml(c.name)+'"></div>'+
+      '<div class="frow" style="grid-column:1/-1"><label>Address</label><input id="cpAddr" value="'+escHtml(c.address||'')+'"></div>'+
+      '<div class="frow"><label>Phone</label><input id="cpPhone" type="tel" inputmode="tel" value="'+escHtml(c.phone||'')+'"></div>'+
+      '<div class="frow"><label>Email</label><input id="cpEmail" type="email" inputmode="email" autocapitalize="off" value="'+escHtml(c.email||'')+'"></div>'+
+      '<div class="frow" style="grid-column:1/-1"><label>Notes (gate code, dog, preferences…)</label><textarea id="cpNotes" rows="3">'+escHtml(c.notes||'')+'</textarea></div>'+
+      '</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-ghost" style="flex:1;min-height:44px" onclick="cpEditing=false;renderCustomerProfile()">Cancel</button><button class="btn btn-primary" id="cpSaveBtn" style="flex:1;min-height:44px" onclick="saveCustomerEdit()">Save</button></div>';
+    return;
+  }
+  const next=r.last?(()=>{const d=new Date(r.last+'T00:00:00');d.setMonth(d.getMonth()+6);return d.toISOString().slice(0,10)})():null;
+  el.innerHTML='<div class="cp-head"><div style="min-width:0"><div class="cp-name">'+escHtml(c.name)+'</div>'+
+    '<div class="cp-contact">'+escHtml(c.address||'No address')+'<br>'+
+      (c.phone?'<a href="tel:'+ph+'">📞 '+escHtml(c.phone)+'</a>':'<span style="color:var(--muted)">No phone</span>')+
+      (c.email?'<br><a href="mailto:'+escHtml(c.email)+'">✉️ '+escHtml(c.email)+'</a>':'')+'</div></div>'+
+    '<button class="btn btn-ghost btn-xs" style="min-height:36px" onclick="cpEditing=true;renderCustomerProfile()">✏️ Edit</button></div>'+
+    (c.notes?'<div style="margin-top:10px;font-size:12px;background:#fffaf0;border:1px solid #f3e2b8;border-radius:10px;padding:8px 10px">📝 '+escHtml(c.notes)+'</div>':'')+
+    '<div class="cp-boxes">'+
+      '<div><b>'+r.visits+'</b><span>Visit'+(r.visits===1?'':'s')+'</span></div>'+
+      '<div><b>'+fmt(r.spent)+'</b><span>Lifetime spent</span></div>'+
+      '<div><b>'+(r.gap?Math.round(r.gap/30.44*10)/10+' mo':'—')+'</b><span>Avg between cleans</span></div>'+
+      '<div><b>'+(next?fmtDate(next):'—')+'</b><span>Next due (6 mo)</span></div>'+
+    '</div>'+
+    '<div style="margin-bottom:6px">'+cuDuePill(r)+(r.plan?' <span class="cu-pill" style="background:#fff4dc;color:#9a6a00">⭐ '+escHtml(r.plan.plan_type||'Plan')+' plan · '+escHtml(r.plan.status)+'</span>':' <span class="cu-pill">No service plan</span>')+'</div>'+
+    '<div style="display:flex;gap:8px;margin-top:12px">'+
+      (r.latestJob?'<button class="fu-main" style="flex:1;min-height:46px;border:none;border-radius:10px;background:var(--navy);color:#fff;font-family:Sora,sans-serif;font-weight:700;font-size:14px" onclick="closeCustomer();openRepeat(\''+r.latestJob.id+'\')">↻ New Visit</button>':'')+
+      (ph&&r.latestJob?'<button class="fu-main" style="flex:1;min-height:46px;border:none;border-radius:10px;background:var(--gold);color:#fff;font-family:Sora,sans-serif;font-weight:700;font-size:14px" onclick="closeCustomer();openFollowUpText(\''+r.latestJob.id+'\')">💬 Text</button>':'')+
+    '</div>'+
+    '<div class="cp-sec">Visit history</div>'+
+    r.jobs.map(j=>'<div class="cp-visit" onclick="closeCustomer();openEdit(\''+j.id+'\')"><div style="min-width:0"><div class="d">'+fmtDate(j.date)+'</div><div class="s">'+escHtml(j.service||'')+(j.address&&j.address!==c.address?' · '+escHtml(j.address):'')+(j.notes?' · '+escHtml(j.notes):'')+'</div></div><div class="t">'+fmt(Number(j.total||0))+'</div></div>').join('')+
+    '<div class="cp-sec">Follow-up texts</div><div id="cpTexts"><div style="font-size:12px;color:var(--muted)">'+(ph?'Loading…':'No phone on file')+'</div></div>';
+}
+async function saveCustomerEdit(){
+  const c=(customers||[]).find(x=>x.id===cpCurrent);if(!c)return;
+  const ph=fsCheckPhone(document.getElementById('cpPhone').value),em=fsCheckEmail(document.getElementById('cpEmail').value);
+  if(!ph.ok){toast('Phone must be 10 digits','err');return}
+  if(!em.ok){toast('Email looks incomplete','err');return}
+  const name=document.getElementById('cpName').value.trim();
+  if(!name){toast('Name required','err');return}
+  const upd={name,address:document.getElementById('cpAddr').value.trim()||null,phone:ph.formatted||null,email:em.value||null,notes:document.getElementById('cpNotes').value.trim()||null};
+  const btn=document.getElementById('cpSaveBtn');if(btn){btn.disabled=true;btn.textContent='Saving…'}
+  const{error}=await sb.from('customers').update(upd).eq('id',c.id);
+  if(error){toast('Error saving: '+(error.message||''),'err');if(btn){btn.disabled=false;btn.textContent='Save'}return}
+  Object.assign(c,upd);cpEditing=false;renderCustomerProfile();
+  if(document.querySelector('.page.active')?.id==='page-customers')renderCustomersPage();
+  toast('Customer updated ✓','ok');
+}
+// Repeat analytics (all time)
+async function renderRepeatAnalytics(){
+  const el=document.getElementById('aRepeat');if(!el)return;
+  if(!customers){el.innerHTML='';return}
+  const rows=cuRows().filter(r=>r.visits>0);
+  const repeat=rows.filter(r=>r.visits>1);
+  let newRev=0,repRev=0;const months={};
+  rows.forEach(r=>{
+    const first=r.jobs.map(j=>j.date).filter(Boolean).sort()[0];
+    r.jobs.forEach(j=>{
+      const v=Number(j.total||0),isRep=j.date!==first;const m=(j.date||'').slice(0,7);
+      if(isRep)repRev+=v;else newRev+=v;
+      if(!m)return;months[m]=months[m]||{n:0,r:0};months[m][isRep?'r':'n']+=v;
+    });
+  });
+  const tot=newRev+repRev;
+  const ms=Object.keys(months).sort().slice(-6);
+  const max=Math.max(1,...ms.map(m=>months[m].n+months[m].r));
+  const avgVisits=rows.length?rows.reduce((s,r)=>s+r.visits,0)/rows.length:0;
+  const life=rows.length?tot/rows.length:0;
+  el.innerHTML='<div class="card-title" style="margin-bottom:12px">↩ Repeat Customers <span style="font-size:11px;font-weight:400;color:var(--muted)">· all time</span></div>'+
+    '<div class="cu-sum">'+
+      '<div><b>'+(rows.length?(repeat.length/rows.length*100).toFixed(1):'0')+'%</b><span>Repeat rate</span></div>'+
+      '<div><b>'+repeat.length+' / '+rows.length+'</b><span>Repeat / all</span></div>'+
+      '<div><b>'+avgVisits.toFixed(2)+'</b><span>Avg visits</span></div>'+
+      '<div><b>'+fmt(life)+'</b><span>Avg lifetime $</span></div>'+
+    '</div>'+
+    '<div style="font-size:12px;margin:4px 0 10px">Repeat revenue: <b>'+fmt(repRev)+'</b> ('+(tot?(repRev/tot*100).toFixed(1):'0')+'%) · New: <b>'+fmt(newRev)+'</b></div>'+
+    '<div class="rp-bars">'+ms.map(m=>{const v=months[m];const lbl=new Date(m+'-01T00:00:00').toLocaleDateString('en-US',{month:'short'})+" '"+m.slice(2,4);
+      return '<div class="row"><span>'+lbl+'</span><div class="bar"><div class="bn" style="width:'+(v.n/max*100)+'%"></div><div class="br" style="width:'+(v.r/max*100)+'%"></div></div><span style="text-align:right;font-family:JetBrains Mono,monospace">'+fmt(v.n+v.r)+'</span></div>'}).join('')+
+    '<div style="font-size:10px;color:var(--muted);margin-top:4px"><span style="color:var(--sky)">■</span> New customers &nbsp; <span style="color:var(--gold)">■</span> Repeat visits</div></div>'+
+    '<div id="aFuConv" style="font-size:12px;margin-top:12px;color:var(--muted)">Follow-up texts: loading…</div>';
+  try{
+    const{data,error}=await sb.from('follow_up_log').select('*');
+    const box=document.getElementById('aFuConv');if(!box)return;
+    if(error||!data){box.textContent='Follow-up texts: none logged yet';return}
+    const texted=new Set(),booked=new Set();
+    data.forEach(l=>{
+      let cid=null;
+      const lj=l.job_id&&(jobs||[]).find(j=>String(j.id)===String(l.job_id));
+      if(lj&&lj.customer_id)cid=lj.customer_id;
+      if(!cid){const c=(customers||[]).find(x=>custPhone(x.phone)===l.phone);if(c)cid=c.id}
+      if(!cid){const j2=(jobs||[]).find(j=>j.customer_id&&custPhone(j.phone)===l.phone);if(j2)cid=j2.customer_id}
+      if(!cid)return;
+      const c={id:cid};
+      texted.add(c.id);
+      const t=new Date((l.created_at||'').slice(0,10)+'T00:00:00');
+      if((jobs||[]).some(j=>j.customer_id===c.id&&j.date&&new Date(j.date+'T00:00:00')>t&&(new Date(j.date+'T00:00:00')-t)<=30*86400000))booked.add(c.id);
+    });
+    box.innerHTML='💬 Follow-up texts: <b style="color:var(--ink)">'+data.length+' sent</b> to '+texted.size+' customer'+(texted.size===1?'':'s')+' · <b style="color:var(--ink)">'+booked.size+' booked</b> within 30 days'+(texted.size?' ('+(booked.size/texted.size*100).toFixed(0)+'%)':'');
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════════
 // CUSTOMERS (repeat tracking)
 // ══════════════════════════════════════════════
 async function loadCustomers(){
@@ -3591,6 +3843,7 @@ async function loadCustomers(){
     if(error){console.warn('customers table not available',error);customers=null;return}
     customers=data||[];
     await linkUnlinkedJobs();
+    if(document.querySelector('.page.active')?.id==='page-customers')renderCustomersPage();
   }catch(e){console.warn(e);customers=null}
 }
 function custNormAddr(a){
